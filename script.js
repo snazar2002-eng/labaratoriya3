@@ -12,22 +12,21 @@ class Plant {
     grow() {
         if (this.isAlive) {
             this.growth = Math.min(100, this.growth + 10);
-            console.log(`${this.type} растет: ${this.growth}%`); // Для отладки
+            console.log(`${this.type} растет: ${this.growth}%`);
         }
     }
     
     getEmoji() {
-        if (!this.isAlive) return '💀';   // Растет только если растение живое
+        if (!this.isAlive) return '💀';
         
-        // РАЗНЫЕ emoji для разных стадий роста
         if (this.type === 'potato') {
-            if (this.growth < 33) return '🌱';      // Маленький росток
-            if (this.growth < 66) return '🥔';      // Молодой картофель
-            return '🍠';                           // Зрелый картофель
+            if (this.growth < 33) return '🌱';
+            if (this.growth < 66) return '🥔';
+            return '🍠';
         } else if (this.type === 'cactus') {
-            if (this.growth < 33) return '🌵';      // Маленький кактус
-            if (this.growth < 66) return '🌵';      // Средний кактус  
-            return '🌵';                           // Большой кактус (можно изменить на другой emoji)
+            if (this.growth < 33) return '🌵';
+            if (this.growth < 66) return '🌵';  
+            return '🌵';
         }
     }
 }
@@ -74,7 +73,17 @@ function updateButtonStyles() {
 function handleCellClick(index) {
     const cell = grid.children[index];
     
+    // ЛОПАТА: убираем растения или меняем землю/воду
     if(selectedTool === 'shovel') {
+        // ЕСЛИ ЕСТЬ РАСТЕНИЕ - УДАЛЯЕМ ЕГО
+        if(cell.plant) {
+            cell.plant = null;
+            cell.innerHTML = '🟫';
+            console.log('Растение удалено лопатой');
+            return;
+        }
+        
+        // ЕСЛИ РАСТЕНИЙ НЕТ - МЕНЯЕМ ТИП КЛЕТКИ
         if(cell.classList.contains('dirt')) {
             cell.className = 'cell water';
             cell.innerHTML = '💧';
@@ -85,6 +94,7 @@ function handleCellClick(index) {
             cell.plant = null;
         }
     }
+    // ПОЛИВ: временно показываем воду
     else if(selectedTool === 'water') {
         if(cell.classList.contains('dirt')) {
             cell.innerHTML = '💦';
@@ -97,11 +107,12 @@ function handleCellClick(index) {
             }, 500);
         }
     }
+    // ПОСАДКА: сажаем выбранное растение
     else if(selectedTool === 'plant' && selectedPlant) {
-        if(cell.classList.contains('dirt')) {
+        if(cell.classList.contains('dirt') && !cell.plant) {
             cell.plant = new Plant(selectedPlant);
             cell.innerHTML = cell.plant.getEmoji();
-            console.log(`Посажен ${selectedPlant}`); // Для отладки
+            console.log(`Посажен ${selectedPlant}`);
         }
     }
 }
